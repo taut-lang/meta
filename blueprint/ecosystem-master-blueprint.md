@@ -271,3 +271,9 @@ flowchart TB
 3. **原生 `taut verify-proofs` 强审计 & `modelcheck` 生产绑定**（解决 `VF-09`/`10`/`11`）：
    - 将 `verifykit` 强审计规则（唯一声明双射、多行公理解析、禁 `Lean.trustCompiler`/`Lean.ofReduceBool`、禁删 `sorry` 为注释、`@verify.pin` 完整签名/修饰符/前后置哈希）收编进 `taut` 原生 CLI，消灭下游各仓自写审计脚本；
    - `taut modelcheck` 增加生产调用绑定检查，防“影子模型与生产实现漂移”。
+4. **冗余 `@distinct ... where` 运行时检查降级告警（`W0451`，保留显式 `requires` 业务策略）**：
+   - 运行时 `if` 守卫若已由 `@distinct ... where` 域不变量蕴含为死分支，发出可关闭的告警 **`W0451`**（绝不硬报错，同时继续 0 成本折叠死分支）；
+   - 显式 `requires`（含独立业务策略，如 `age >= 18`）保持静默；泛型参数、未求值 `comptime`、`unsafe`/FFI 边界自动豁免。
+5. **真目标字宽 `USize`/`ISize`（绑定 `TargetSpec.pointer_width`）与 `keel` 地址/指针迁移（2026-12-15 用户确认排期）**：
+   - **Taut 编译器**：打通 Verifier 整数范围（32 位目标 `0..=u32::MAX` / `i32::MIN..=i32::MAX`）、MIR 类型尺寸、LLVM MIR codegen 与 Kova 后端，使 `USize`/`ISize` 真正随 `TargetSpec.pointer_width` 变为 32/64 位（不再硬编码为 64 位 `UInt64`）；
+   - **Keel 内核重构（落地后同步推进）**：`VirtAddr` 与寄存器字宽迁至真 `USize`，`PhysAddr` 按架构 profile 区分（无 PAE 32 位 MCU 为 `UInt32`，带 PAE/LPAE/Sv32 与 64 位架构为 `UInt64`），同时将 `core/types.taut` 与 `profiles/mcu32/boot.taut` 中的 `as UInt64` 指针偏移算术统一替换为类型安全的 `Ptr.add(n)` / `MutPtr.add(n)`。
