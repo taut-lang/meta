@@ -255,3 +255,19 @@ flowchart TB
 5. **全生态 `@distinct ... where` 精化类型深度收敛（迁移扫尾专项）**：
    - 2026-12-15 盘点显示 7 个生态仓 230 个 `@distinct` 类型中仅 **45 个（19.6%）** 携带 `where` 域不变量（`keel` 0/12、`gantry` 0/49、`carve` 3/55）；
    - 待本轮在途 PR 全部合入且新版 `taut`（统一 `D-08` + 极简 `@verify.*` + `@embed`）安装后，执行全生态一次性迁移：把槽位/索引/偏移/端口/游标统一升级为 `@distinct ... where`（入口 `T.try_from` 一次校验，内部全链零重复 `requires` 与零运行时边界检查），同步清理废弃 `--strict-overflow` 与多余手工 `@verify.opaque`/`trigger`。
+
+---
+
+## 十二、已定案：Taut 编译器形式化引擎 Phase 2 — “去 `@verify` 化、能力不减” 3 项核心强化（2026-12-15 用户确认）
+
+总体方向坚持**去 `@verify.*` 化（人类 95% 日常代码零验证注解、靠默认语义与类型系统自动覆盖）但形式化能力不减反增**，由 `VF-01..VF-18` 逃逸复盘反推固化以下 3 项编译器底层能力（排期在 Gate 1 PR-B 之后落地）：
+
+1. **Proof-Carrying L0（零信任 L0 → 微小独立证明核）+ CI `L0-vs-Z3` Soundness Fuzzer**（解决 `VF-01`/`02`/`04`/`17`）：
+   - L0 抽象解释器永远作为不可信预言机（untrusted oracle）：凡 L0 宣称 `Proved`，必须输出显式前提-推导证书交 `<1,500` 行零依赖 `proof_kernel` 独立重验（不过则降级给 Z3 并在 debug/CI 报警）；
+   - 在 `taut` CI 常驻 `L0-vs-Z3` 差分模糊测试（覆盖字段遮蔽、窄无符号位运算、负数截断取模、浮点精度、记录/位域初始化），杜绝一切 Rust 侧 L0 误证。
+2. **真实原子 MIR 自动细粒度交错 DPOR + 多原子读撕裂快照检查**（解决 `VF-16`）：
+   - 轻量静态检查：MIR 层识别同一函数内对多地址执行 `>= 2` 次独立 `atomic_load` / `kmem_load_acq` 并合入联合守卫却无重读校验/版本戳的撕裂快照风险；
+   - 本质增强：扩展 Shared-MIR `explore_concurrent_dpor`，直接对含真实原子读写/CAS 的生产 MIR 函数自动在每条原子指令间插入抢占点，无需手写人工拆步的 `@verify.model_check` 影子状态机即可自动捕获 `(head=0, tail=15, claim=17)` 类并发交错反例。
+3. **原生 `taut verify-proofs` 强审计 & `modelcheck` 生产绑定**（解决 `VF-09`/`10`/`11`）：
+   - 将 `verifykit` 强审计规则（唯一声明双射、多行公理解析、禁 `Lean.trustCompiler`/`Lean.ofReduceBool`、禁删 `sorry` 为注释、`@verify.pin` 完整签名/修饰符/前后置哈希）收编进 `taut` 原生 CLI，消灭下游各仓自写审计脚本；
+   - `taut modelcheck` 增加生产调用绑定检查，防“影子模型与生产实现漂移”。
