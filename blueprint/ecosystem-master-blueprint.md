@@ -280,3 +280,6 @@ flowchart TB
 5. **真目标字宽 `USize`/`ISize`（绑定 `TargetSpec.pointer_width`）与 `keel` 地址/指针迁移（2026-12-15 用户确认排期）**：
    - **Taut 编译器**：打通 Verifier 整数范围（32 位目标 `0..=u32::MAX` / `i32::MIN..=i32::MAX`）、MIR 类型尺寸、LLVM MIR codegen 与 Kova 后端，使 `USize`/`ISize` 真正随 `TargetSpec.pointer_width` 变为 32/64 位（不再硬编码为 64 位 `UInt64`）；
    - **Keel 内核重构（落地后同步推进）**：`VirtAddr` 与寄存器字宽迁至真 `USize`，`PhysAddr` 按架构 profile 区分（无 PAE 32 位 MCU 为 `UInt32`，带 PAE/LPAE/Sv32 与 64 位架构为 `UInt64`），同时将 `core/types.taut` 与 `profiles/mcu32/boot.taut` 中的 `as UInt64` 指针偏移算术统一替换为类型安全的 `Ptr.add(n)` / `MutPtr.add(n)`。
+6. **`type` 默认名义强类型（退休 `@distinct`）+ `alias` 上下文关键字作透明别名/精化子类型（2026-12-16 用户确认定案与排期）**：
+   - **语义切分**：`[pub|pub(pkg)] type Name = Base [where ...]` 默认即为 0 字节名义独立类型（原 `@distinct`，严禁与底层类型混传、带 `where` 自动合成 `T.try_from`），正式退休 `@distinct` 属性；`[pub|pub(pkg)] alias Name = Base [where ...]` 作为声明位**上下文关键字**（0 新增硬关键字，守住 `D-01` 35 个硬关键字，不影响 `let alias` 与 `import ... as alias`）表示透明同类型别名或精化子类型（可直接传字面量与直接参与底层运算）。
+   - **排期顺序（避免二次返工）**：紧跟 **Gate 1 PR-B** 之后、**全生态 7 仓 OOP & 强类型大迁移之前**落地（附过渡期清晰诊断与迁移工具），使 7 个下游仓一次性直接迁到 `type`/`alias` + `impl Type` 新规范。
