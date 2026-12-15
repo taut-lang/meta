@@ -248,3 +248,10 @@ flowchart TB
    - **自动化消除求解器调参注解**：默认优先契约摘要验证（自动取代 90% 手工 `@verify.opaque`/`reveal`）、自动量词 E-matching 触发器推断（取代 `@verify.trigger`）、默认终止性/归纳推断（取代手工 `@verify.total`）、IDE/LSP + `taut check --report-traps` 残留检查可视化（日常取代满屏 `@verify.checkfree`）；
    - **类型系统下沉**：优先以包私有 `@linear` 能力参数替代旁路 `@verify.gate`/`requires_gate`；
    - **保留并简化核心 3 锚点**：`@verify.checkfree`（<1% 裸机/热点 0-trap 红线）、轻量化 `@verify.model_check`（协议/并发交织）、CLI 托管的 `@verify.pin` + Lean 4（极小 TCB / AI 协作证明核）。
+4. **`kova/mod_asm`（`kova as`）精准形式化（Wave 22）**：
+   - 复用 Kova `QF_BV` Z3 编码位域验证 + `decode(encode(inst)) == inst` + `llvm-mc` 字节级差分对拍，杜绝立即数静默截断与寄存器编码错位（并恢复 AArch64 `mov xN, xzr` 别名）；
+   - 强制 `pass1_size(inst) == emit(inst).len()` 两遍尺寸不变量 + `elf_verify`/`link_verify` 后置校验；
+   - 新增 `kova as --verify-abi` 复用 Post-Emit 解码器校验裸机 `.S` HAL 的 callee-saved 寄存器保存/恢复与栈 16B 对齐（词法/宏展开保持差分测试，不做重型证明）。
+5. **全生态 `@distinct ... where` 精化类型深度收敛（迁移扫尾专项）**：
+   - 2026-12-15 盘点显示 7 个生态仓 230 个 `@distinct` 类型中仅 **45 个（19.6%）** 携带 `where` 域不变量（`keel` 0/12、`gantry` 0/49、`carve` 3/55）；
+   - 待本轮在途 PR 全部合入且新版 `taut`（统一 `D-08` + 极简 `@verify.*` + `@embed`）安装后，执行全生态一次性迁移：把槽位/索引/偏移/端口/游标统一升级为 `@distinct ... where`（入口 `T.try_from` 一次校验，内部全链零重复 `requires` 与零运行时边界检查），同步清理废弃 `--strict-overflow` 与多余手工 `@verify.opaque`/`trigger`。
