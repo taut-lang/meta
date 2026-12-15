@@ -7,7 +7,7 @@ Cross-ecosystem architecture blueprints, formal verification ledgers, verifier e
 | Directory | Contents |
 |---|---|
 | [`blueprint/`](blueprint/) | Cross-repo master blueprint ([`ecosystem-master-blueprint.md`](blueprint/ecosystem-master-blueprint.md)), finalized multi-repo roadmaps (Lean 4 verification kernel & dual Stage0, 3-Tier OS, `@embed` + 32-bit MCU, dual-layer targets, `@verify.*` ergonomic simplification), and unified portal plan ([`ecosystem-website-plan.md`](blueprint/ecosystem-website-plan.md)). |
-| [`verification/`](verification/) | Canonical cross-ecosystem **Verifier Escape Audit** ([`verifier-escape-audit.md`](verification/verifier-escape-audit.md), `VF-01..VF-15`) and **Formal Verification Defect Ledger** ([`verification-defect-ledger.md`](verification/verification-defect-ledger.md), `DEF-01..DEF-173`). |
+| [`verification/`](verification/) | Canonical cross-ecosystem **Verifier Escape Audit** ([`verifier-escape-audit.md`](verification/verifier-escape-audit.md), `VF-01..VF-18`, 16/18 CLOSED) and **Formal Verification Defect Ledger** ([`verification-defect-ledger.md`](verification/verification-defect-ledger.md), `DEF-01..DEF-176`). |
 | [`audits/`](audits/) | Cross-repo architecture health audit ([`architecture-health-audit.md`](audits/architecture-health-audit.md)) and independent external `codex` (`gpt-6.3-astra`) ecosystem baselines ([`2026-12-codex-ecosystem/`](audits/2026-12-codex-ecosystem/)). |
 | [`rfcs/`](rfcs/) | Cross-repository RFCs (queued: `@embed` sandboxed `.rodata` resources, `kova` canonical hardware targets + `taut` thin overlay, `@verify.*` ergonomic simplification, 3-Tier Keel OS). |
 
