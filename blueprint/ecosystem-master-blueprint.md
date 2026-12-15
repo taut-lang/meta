@@ -252,12 +252,12 @@ flowchart TB
    - 复用 Kova `QF_BV` Z3 编码位域验证 + `decode(encode(inst)) == inst` + `llvm-mc` 字节级差分对拍，杜绝立即数静默截断与寄存器编码错位（并恢复 AArch64 `mov xN, xzr` 别名）；
    - 强制 `pass1_size(inst) == emit(inst).len()` 两遍尺寸不变量 + `elf_verify`/`link_verify` 后置校验；
    - 新增 `kova as --verify-abi` 复用 Post-Emit 解码器校验裸机 `.S` HAL 的 callee-saved 寄存器保存/恢复与栈 16B 对齐（词法/宏展开保持差分测试，不做重型证明）。
-5. **全生态 OOP 风格收敛（消除 `p_advance(inout p Parser)` 类过程式写法）与全面 `@distinct` 名义强类型化（无论是否带 `where`）（2026-12-15/16 用户明确指示）**：
-   - **白盒盘点现状**：7 个生态仓共残留 **836 个** C 风格前缀过程式状态函数（`fn p_advance(inout p Parser)` / `fn lc_emit(inout lc LowerCtx, ...)` 等），集中在 `carve`（**358**）、`kova`（**236**）、`wasmvm`（**180**），其余 `gantry`（38）、`pivot`（21）、`taut-kit`（3）、`keel`（0）；同时 `@distinct` 覆盖严重不足（`kova` 仅 13、`wasmvm` 仅 15，7 仓合计 230 个中仅 19.6% 带 `where`）。
+5. **全生态 OOP 风格收敛（同时消除 `p_advance(inout p Parser)` 与只读 `p_check(p Parser, ...)` 等过程式写法）与全面 `@distinct` 名义强类型化（无论是否带 `where`）（2026-12-15/16 用户明确指示）**：
+   - **白盒盘点现状（剔除原语首参）**：7 个生态仓共残留 **2,155 个** C 风格前缀过程式类型操作函数（`595` 个 `inout` 修改型 + **`1,560` 个只读 `self` 型**，如 `p_check(p Parser, k TokKind)`、`p_peek(p Parser)`、`lc_*`、`cu_*`），分布为：`kova`（**602** = 49 inout + 553 只读）、`carve`（**546** = 350 + 196）、`gantry`（**470** = 24 + 446）、`wasmvm`（**351** = 154 + 197）、`pivot`（85 = 17 + 68）、`keel`（85 = 0 + 85）、`taut-kit`（16 = 1 + 15）；同时 `@distinct` 覆盖明显不足（`kova` 仅 13、`wasmvm` 仅 15）。
    - **两条统一硬规范（适用于所有新代码 + 本轮在途 PR 合入后的全生态收敛迁移）**：
-     1. **类型拥有状态的操作一律收敛为 `impl Type` 方法**（Taut 原生支持同包跨多文件拆写 `impl Parser { ... }` / `impl LowerCtx { ... }`，既保持单文件 `<= 1,450 LOC` 又彻底消灭 `p_*`/`lc_*`/`cu_*` 自由函数；仅无状态纯数学/编码算法保留为模块自由函数）；
-     2. **全面 `@distinct` 名义强类型化（0 字节运行时开销，Pass 4.4 完全擦除）**：**无论是否存在静态上界 `where`**，凡逻辑域不同的索引/句柄/ID/偏移/寄存器/槽位/端口/阶段码均不得用裸 `Int` 混传——无固定上界的 ID（如 `ExprId` / `StmtId` / `DeclId` / `TypeId` / `BlockId` / `ValId` / `FuncIdx` / `LocalIdx`）至少声明 `@distinct type ExprId = Int where self >= 0`（或无上界 `@distinct`）防跨类误传；有已知上界/对齐/范围的同步补齐完整 `where` + `T.try_from` 入口一次校验。
-   - **迁移优先级与自动化护栏**：待本轮在途 PR 全部合入且新版 `taut`（统一 `D-08` + 极简 `@verify.*` + `@embed`）安装后，按 `carve`（358）→ `kova`（236）→ `wasmvm`（180）→ `gantry`/`pivot`/`keel` 顺序分仓迁移，并在各仓 CI 增加静态扫描防新增前缀式 `(inout ctx Type)` 自由函数回流。
+     1. **类型拥有的方法（只读 `self`、修改 `inout self` 及构造器 `Type.new(...)`）一律收敛入 `impl Type`**：彻底消灭 `p_peek(p Parser)` / `p_check(p Parser, k)` / `p_advance(inout p Parser)` / `make_*(...)` 自由函数（利用 Taut 同包多文件 `impl Type` 拆分，保持单文件 `<= 1,450 LOC`；仅无状态纯数学/编码算法与跨类型泛型入口保留为模块自由函数）；
+     2. **全面 `@distinct` 名义强类型化（0 字节运行时开销，Pass 4.4 完全擦除）**：**无论是否存在静态上界 `where`**，凡逻辑域不同的索引/句柄/ID/偏移/寄存器/槽位/端口/阶段码均不得用裸 `Int` 混传——无固定上界的 ID（如 `ExprId` / `StmtId` / `DeclId` / `TypeId` / `BlockId` / `ValId` / `FuncIdx` / `LocalIdx`）至少声明 `@distinct type ExprId = Int where self >= 0`（或纯名义 `@distinct`）防跨类误传；有已知上界/对齐/范围的同步补齐完整 `where` + `T.try_from` 入口一次校验。
+   - **迁移优先级与自动化护栏**：待本轮在途 PR 全部合入且新版 `taut`（统一 `D-08` + 极简 `@verify.*` + `@embed`）安装后，按 `kova`（602）→ `carve`（546）→ `gantry`（470）→ `wasmvm`（351）→ `pivot`/`keel`（85/85）顺序分仓重构，并在各仓 CI 增加静态规则同时拦截新增只读/可变前缀式 `(ctx Type)` / `(inout ctx Type)` 自由函数回流。
 
 ---
 
