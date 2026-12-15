@@ -239,7 +239,7 @@ flowchart TB
 ## 十一、已定案：低端 MCU `@embed`、双层 Target 解耦与极简 `@verify.*` 人因演进（2026-12-15 用户确认）
 
 1. **沙箱化 `@embed` + 32 位低端 MCU `keel-bare`（`RamFS` 可选）**：
-   - `taut` 编译器新增零新关键字的编译期静态只读资源嵌入 `@embed("path")` / `@embed("dir/")`，直接脱糖为 `D-55` `.rodata` `Span[UInt8]` / 静态有序资源表（Flash XIP 就地只读、**0 字节 SRAM**、严格包根目录防 `..`/符号链接逃逸、SHA-256 纳入 `.tautmeta` 增量缓存）；
+   - `taut` 编译器（**✅ 已合并 `taut-lang/taut#324`, `39b3488f`, 24/24 CI GREEN + `codex R8 APPROVE`**）：新增零新关键字的编译期静态只读资源嵌入 `@embed("path")` / `@embed("dir/")`（直接脱糖为 `D-55` `.rodata` `Span[UInt8]` / 静态有序资源表、Flash XIP 0 B SRAM、防 `..`/符号链接逃逸 `E0870`–`E0872`、SHA-256 纳入 `.tautmeta`），同步落地默认契约摘要、自动 E-matching 触发器推断、自动终止性推断、简化 `@verify.model_check` 与 `taut check --report-traps`；
    - `keel` M4（**✅ 已合并 `taut-lang/keel#10`, `ee66f1b`, 3/3 CI GREEN + `codex R4 APPROVE`**）：`core/ramfs.taut` 设为可选模块（`RamFS = 0 B`），落地 32 位 `keel-mcu32`（ARM Cortex-M4 Flash `4.57 KB` / SRAM `2.50 KiB`，RISC-V 32 Flash `5.35 KB` / SRAM `2.50 KiB`，均通过链接脚本 `MEMORY` 硬上限与真实 QEMU 启动、10/10 QEMU、77/77 pin、28/28 模型、343/343 Lean 4 证明），并完成 `core/types.taut` 14 个 `@distinct ... where` 升级与 `.rodata` XIP ROMFS（预留 1 行 `@embed` 切换口）；`kova` 后续补齐 `RV32C` / `Thumb-2` 与 `-Os`。
 2. **双层 Target 职责收敛**：
    - 底层硬件规格（ISA / 128 位 `FEAT_*` / ABI / ELF·Mach-O·COFF·UF2 / `.ktpk` Target Pack）由 `kova` 维护单一真源并通过 `libkova` / `kova targets --json` 暴露给全生态共用；
