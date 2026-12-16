@@ -124,9 +124,13 @@
 
 ---
 
-## 第四部分：建议的总体推进次序（不打乱现有节奏）
+## 第四部分：已确认的总体推进次序与 Pure-Taut 原生实现准则
 
-1. **当前在轨（本周内收口）**：合并 `taut#330`（`DEF-177~181`）→ 重跑并合并 `carve#16` 与 `pivot#11` → 落地 **Wave L-1**（5 项）→ 落地 **Wave L-2a + L-2b**（5 项 + `From`/`TryFrom` 统一 + 精简 `Into`）→ 重装本机 `taut`。
+> **用户已确认准则（2026-12-16 锁定）**：
+> 1. §1.2（6 项精简）、§1.3（5 项边缘规则）与 §3（S1–S7 前沿加强）**全部采纳**；
+> 2. **原生内建于 `taut` + Pure-Taut 优先（对齐 `D-75`）**：后续所有形式化升级（S1–S6 及 Phase A/B/C）全部**原生内建在 `taut` 仓库与工具链内**（`taut check` / `taut verify` / `taut build`），**禁止做成外部脚本或第三方外挂工具**；凡属新形式化引擎与核验器（`--spec-mutate` 变异驱动、`--autoharness`、LRAT / Alethe 独立核验、`simp`/`grind+funCC`/`bv_decide` 核心求解模块、`VeriISLE` 与局部 E-Graph 优化、Mariposa 稳定性归因），优先直接用 **Pure Taut** 实现在 `packages/taut-kernel/`、`packages/taut-compiler/verify/` 与 `kova` 中（自身接受 Taut 验证与 `@verify.pin`，Stage-0 Rust 仅留薄桥接层直至 Stage-3 全自举接管）。
+
+1. **当前在轨（本周内收口）**：合并 `taut#330`（`DEF-177~181`）→ 重跑并合并 `carve#16` 与 `pivot#11` → 落地 **Wave L-1**（5 项）→ 落地 **Wave L-2a + L-2b**（5 项 + `From`/`TryFrom` 统一 + 移除 `Into[T]`）→ 重装本机 `taut`。
 2. **生态一次性大收敛**：7 仓统一迁移至新语言表面（含 OOP + 名义 `type` + 链式语法）+ 撤掉 3 组旧过渡语法 + `keel/arch` 70/30 形式化升级 + `USize`/`ISize`。
 3. **形式化跃升波次（整合 S1–S7 与原 Phase A/B/C）**：
    - **第一批（立竿见影）**：`--trust-report` + 4 项零语法低成本增益 + **S1（Vacuity Check + `--spec-mutate`）** + **S5（`--autoharness` 雏形）**；
