@@ -45,9 +45,13 @@ All frontier upgrades strictly preserve Taut's core axioms (zero hard-keyword bl
 
 ### Phase A · Immediate Type-Surface & Zero-Cost Ergonomics (Post-Gate-1)
 1. **Default Nominal Distinct `type` + Contextual `alias` (`feat/type-default-distinct-alias`)**: Retire `@distinct` (`W0452` transitional warning) -> 7-repo OOP (`impl Type`) & zero-bare-`Int` convergence; make `W0451` opt-in via `taut check --warn-redundant-checks` (default OFF while keeping zero-cost MIR dead-branch folding automatic).
-2. **`taut check --trust-report`**: Unified Trust-Cone + Residual Trap Density summary.
-3. **True Target-Width `USize`/`ISize`**: Bind across Verifier, MIR, LLVM, and Kova (`keel` 32/64-bit pointer parity).
-4. **Low-Cost Zero-Syntax Wins (~100–300 LOC each)**:
+2. **Cross-File `impl XTrait for Type {}` Inherent Aggregation (Confirmed)**: Allow `impl XTrait for Type {}` (or partial disambiguation overrides) to declare conformance once at `Type` while aggregating inherent methods from package-wide `impl Type { ... }` blocks, enforcing complete method sets + Liskov `E0504` / gate `E0763` checks at package scope (0 new keywords).
+3. **`taut check --trust-report`**: Unified Trust-Cone + Residual Trap Density summary.
+4. **True Target-Width `USize`/`ISize` + `keel/arch` 70/30 Privileged Formal Architecture (Confirmed)**:
+   - Bind `USize`/`ISize` across Verifier, MIR, LLVM, and Kova (`keel` 32/64-bit pointer parity);
+   - Lift ~70% of `keel/arch/*/hal*.S` (BSS zeroing, `BootInfo` setup, Stage-1 MMU tables, UART/GIC/PLIC MMIO, trap dispatch) into `@mem.no_heap` Pure Taut + `comptime offset_of` / typed KIR;
+   - Keep ~60-line hardware trampoline (reset pre-stack, 2048B/128B vector table, `eret`/`sret` register save/restore) backed by auto-generated `comptime offset_of` headers + Kova `mod_asm` **Privileged Asm Static Verifier** (vector alignment/size, save/restore register bijection, user-return scrub, and `isb`/`dsb`/`sfence.vma` barriers).
+5. **Low-Cost Zero-Syntax Wins (~100–300 LOC each)**:
    - Automatic postcondition/range summary propagation for short private non-recursive helpers;
    - Automatic `record ... where` invariant projection on parameters and `FieldLoad`;
    - Flow-sensitive relational path refinement (post-guard & early-return negated facts);
