@@ -39,23 +39,34 @@ Avoid vanity line-coverage or raw proof-count inflation. Judge reliability joint
 
 ---
 
-## 4. Frontier Formal Verification Roadmap (High-Leverage Research Adoption)
+## 4. Frontier Formal Verification & Lean-Internalization Roadmap (0 New Hard Keywords)
 
-All frontier upgrades strictly preserve Taut's core axioms (zero hard-keyword bloat, minimal zero-dep TCB, `<1ms` L0 fast path, MVS + Perceus):
+All frontier upgrades strictly preserve Taut's core axioms (zero hard-keyword bloat, minimal zero-dep TCB, `<1ms` L0 fast path, MVS + Perceus). Beyond calling external Lean 4, Taut systematically ports Lean 4's own native automated reasoning engines directly inside `taut-prove`/`taut-verify`/`taut-mir`:
 
-1. **Type-System Surface Hardening (Immediate — Post-Gate-1)**:
-   - Default nominal distinct `type` (retiring `@distinct`) + contextual `alias` -> 7-repo OOP (`impl Type`) & zero-bare-`Int` convergence.
-   - `taut check --trust-report`: unified Trust-Cone + Residual Trap Density summary.
-   - True target-width `USize`/`ISize` across Verifier, MIR, LLVM, and Kova.
-2. **Proof-Carrying SMT & TCB Minimization (Alethe / Carcara / Lean-auto)**:
-   - Independently check L1 Z3/cvc5 **Alethe proof certificates** inside Taut's zero-dep proof kernel / Lean 4 so even Z3 exits the trusted computing base.
-3. **Automatic Loop & Recursive Invariant Synthesis (CHC / Spacer / ICE-DT)**:
-   - Constrained Horn Clause (CHC) & data-driven ICE-DT invariant synthesis over MVS/SSA loops so developers get zero-annotation verification even for coupled multi-variable & container loops.
-4. **Weak-Memory Atomic-MIR Model Checking (TruSt / Optimal-DPOR / GenMC, `VF-16`)**:
-   - Directly explore production MIR atomic loads/stores/CAS under SC / TSO / ARM64 acquire-release semantics with Optimal-DPOR (POPL 2022 TruSt) — eliminating hand-duplicated protocol models.
-5. **E-Graph Equality Saturation + Equivalence-Driven Superoptimization (Egglog / ISLE / Alive2)**:
-   - Certify Kova rewrite passes via e-graphs + SMT TV, and unlock **formally proved faster replacements** (SIMD vectorization, branchless/bounds-free/lock-free transforms proved equivalent to readable specs).
-6. **Relational Hyperproperties (`2-safety` Product Programs)**:
-   - Compile-time constant-time cryptography checks (zero secret-dependent branches/indices) and mechanized non-interference (`@verify.taint`) building directly on `CoreTautSoundness.lean`.
-7. **Continuous Verifier Differential Soundness Fuzzing (`VF-17`)**:
-   - Automated CI L0-vs-Z3 and MIR-vs-LLVM/Kova soundness fuzzing to catch verifier escapes before merge.
+### Phase A · Immediate Type-Surface & Zero-Cost Ergonomics (Post-Gate-1)
+1. **Default Nominal Distinct `type` + Contextual `alias` (`feat/type-default-distinct-alias`)**: Retire `@distinct` (`W0452` transitional warning) -> 7-repo OOP (`impl Type`) & zero-bare-`Int` convergence; make `W0451` opt-in via `taut check --warn-redundant-checks` (default OFF while keeping zero-cost MIR dead-branch folding automatic).
+2. **`taut check --trust-report`**: Unified Trust-Cone + Residual Trap Density summary.
+3. **True Target-Width `USize`/`ISize`**: Bind across Verifier, MIR, LLVM, and Kova (`keel` 32/64-bit pointer parity).
+4. **Low-Cost Zero-Syntax Wins (~100–300 LOC each)**:
+   - Automatic postcondition/range summary propagation for short private non-recursive helpers;
+   - Automatic `record ... where` invariant projection on parameters and `FieldLoad`;
+   - Flow-sensitive relational path refinement (post-guard & early-return negated facts);
+   - Heuristic counterexample shrinking (human-readable minimal counterexamples instead of raw `i64::MIN`-like values).
+
+### Phase B · Porting Lean 4 Native Engines into `taut-prove` / `taut-mir` (Priority Order)
+1. **P1 · Lean `simp` Certified Normalizer + `Subtype` Refinement Passthrough to MIR/KIR**:
+   - Pre-proved confluent rewrite rules for `std/` containers (`List`/`Bytes`/`Map`/`Set`/`Option`/`Result`/`GhostSeq`) & bitops before L0;
+   - Thread `type ... where` refinement facts directly into MIR/KIR/LLVM `assume` & range metadata so proofs automatically yield dead-branch folding, BCE/overflow elision, and SIMD/branchless optimizations.
+2. **P2 · Lean `grind` Core (Shared E-Graph + CutSat + ADT Injection)**:
+   - Nelson-Oppen shared E-Graph combining EUF, exact integer linear + divisibility (`a | b`) CutSat, and record/enum projection axioms emitting zero-dep `proof_kernel` certificates -> pushing zero-Z3 L0 auto-proof rate to `95%+` (including browser Wasm!).
+3. **P3 · Lean `bv_decide` (SAT + Zero-Dep LRAT Kernel) + `SizeOf`/SCT Termination + `fun_induction`**:
+   - Bit-blast bitvector & TV goals with independent LRAT proof checking (removing Z3 from BV & TV TCB);
+   - Automatic Size-Change Termination (SCT) + lexicographic `SizeOf` measures (eliminating manual `decreases`);
+   - Automatic control-flow-aligned functional induction (`fun_induction`/`fun_cases`) for codecs (`decode(encode(x)) == x`) & bidirectional lenses.
+
+### Phase C · Frontier Systems & Multi-Threaded Verification
+1. **Proof-Carrying SMT (Alethe / Carcara)**: Independently verify L1 Z3/cvc5 Alethe proof certificates inside the zero-dep kernel / Lean 4.
+2. **Automatic Loop Invariant Synthesis (CHC / Spacer / ICE-DT)**: Zero-annotation synthesis for coupled multi-variable & container loops.
+3. **Weak-Memory Atomic-MIR Model Checking (TruSt / Optimal-DPOR / GenMC, `VF-16`)**: Explore production MIR atomics directly under SC / TSO / ARM64 acquire-release without hand-duplicated models.
+4. **E-Graph Equality Saturation + Equivalence-Driven Superoptimization (Egglog / ISLE / Alive2)**: Certify Kova rewrites and formally replace readable specs with faster SIMD / branchless / lock-free implementations.
+5. **Relational Hyperproperties (`2-safety` Product Programs)** & **Continuous Verifier Differential Fuzzing (`VF-17`)**: Constant-time crypto, mechanized `@verify.taint` non-interference, and automated CI L0-vs-Z3 / MIR-vs-backend soundness fuzzing.
